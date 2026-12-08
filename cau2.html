@@ -1,39 +1,381 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <title>Ý 2 – Mô phỏng datapath</title>
-  <meta name="claude:search" content="Bài tập chương 5 kiến trúc máy tính: mã máy RISC-V và mô phỏng datapath đơn chu kỳ cho lw, sw, or, beq.">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ý 2: Mô phỏng Datapath & Tín hiệu điều khiển — RISC-V</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Bài tập chương 5 – Bộ xử lý RISC-V</h1>
-    <nav><a href="index.html">Trang chủ</a><a href="cau1.html">Ý 1: Mã máy</a><a href="cau2.html" class="on">Ý 2: Mô phỏng</a></nav>
-  </header>
-  <main>
-<section>
-<h2>Chọn lệnh</h2>
-<div id="chonLenh" class="bar"></div>
-<div class="bar">
-  <button id="lui">◀ Bước trước</button>
-  <button id="chay">▶ Tự chạy</button>
-  <button id="toi">Bước sau ▶</button>
-  <label>Tốc độ <input id="tocDo" type="range" min="0.5" max="3" step="0.5" value="1"></label>
-</div>
-<div id="giaiThich" aria-live="polite"></div>
-<div class="scroll"><svg id="sodo" viewBox="0 0 960 750" role="img" aria-label="Sơ đồ datapath đơn chu kỳ"></svg></div>
-</section>
-<section>
-<h2>Giá trị của lệnh đang chọn</h2>
-<div class="scroll"><table id="bangGiaTri"></table></div>
-</section>
-<section>
-<h2>Tổng hợp tín hiệu điều khiển</h2><div class="scroll"><table><tr><th>Lệnh</th><th>Branch</th><th>MemRead</th><th>MemtoReg</th><th>ALUOp</th><th>MemWrite</th><th>ALUSrc</th><th>RegWrite</th><th>ALU control</th><th>Zero</th></tr><tr><td>lw</td><td>0</td><td>1</td><td>1</td><td>00</td><td>0</td><td>1</td><td>1</td><td>0010 (cộng)</td><td>0</td></tr><tr><td>sw</td><td>0</td><td>0</td><td>X</td><td>00</td><td>1</td><td>1</td><td>0</td><td>0010 (cộng)</td><td>0</td></tr><tr><td>or</td><td>0</td><td>0</td><td>0</td><td>10</td><td>0</td><td>0</td><td>1</td><td>0001 (OR)</td><td>0</td></tr><tr><td>beq</td><td>1</td><td>0</td><td>X</td><td>01</td><td>0</td><td>0</td><td>0</td><td>0110 (trừ)</td><td>1</td></tr></table></div><p>X = không quan tâm. Vì beq x4, x4 luôn đúng nên chương trình lặp lại vô hạn từ L1.</p>
-</section>
+  <nav class="navbar">
+    <div class="brand">Kiến trúc Máy tính (IT3030) — Bài tập Chương 5</div>
+    <div class="nav-links">
+      <a href="index.html">Trang chủ</a>
+      <a href="cau1.html">Trang 1: Ý 1 (Mã máy & Địa chỉ)</a>
+      <a href="cau2.html" class="active">Trang 2: Ý 2 (Mô phỏng Datapath)</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <section class="card">
+      <h1>Ý 2: Mô phỏng chuyển động đường đi, dữ liệu & tín hiệu điều khiển</h1>
+      <p class="subtitle">Quan sát dòng chảy tín hiệu qua 5 giai đoạn <b>IF → ID → EX → MEM → WB</b> và trạng thái cập nhật của thanh ghi, bộ nhớ cho từng câu lệnh.</p>
+
+      <!-- Thanh chọn 4 lệnh -->
+      <div class="toolbar">
+        <span><b>Chọn lệnh:</b></span>
+        <button class="inst-btn active" data-idx="0" onclick="selectInstruction(0)">1. lw x6, -4(x9)</button>
+        <button class="inst-btn" data-idx="1" onclick="selectInstruction(1)">2. sw x6, 8(x9)</button>
+        <button class="inst-btn" data-idx="2" onclick="selectInstruction(2)">3. or x4, x5, x6</button>
+        <button class="inst-btn" data-idx="3" onclick="selectInstruction(3)">4. beq x4, x4, L1</button>
+        <span id="loop-counter" class="loop-badge">Vòng lặp chương trình: #1</span>
+      </div>
+
+      <!-- Thanh nút điều khiển bước & tốc độ -->
+      <div class="toolbar">
+        <button class="btn btn-secondary" onclick="prevStage()">◀ Bước trước</button>
+        <button class="btn" onclick="nextStage()">Bước sau ▶</button>
+        <button id="btn-auto" class="btn btn-success" onclick="toggleAutoPlay()">▶ Tự chạy toàn chương trình</button>
+        <button class="btn btn-warning" onclick="resetAll()">↺ Đặt lại từ đầu</button>
+
+        <div class="speed-control">
+          <label for="speed-select">Tốc độ:</label>
+          <select id="speed-select" onchange="updateSpeed()">
+            <option value="2200">0.5x (Chậm)</option>
+            <option value="1400" selected>1.0x (Chuẩn)</option>
+            <option value="900">1.5x (Nhanh)</option>
+            <option value="550">2.0x (Rất nhanh)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Chú thích màu & phím tắt -->
+      <div class="legend-bar">
+        <div class="legend-item"><span class="line-sample" style="background:#2563eb;"></span> Đường dữ liệu / địa chỉ đang chạy</div>
+        <div class="legend-item"><span class="line-sample" style="background:#d97706;"></span> Tín hiệu điều khiển kích hoạt</div>
+        <div class="legend-item"><span class="line-sample" style="background:#94a3b8;"></span> Nhánh không sử dụng (Inactive / X)</div>
+        <div class="legend-item" style="margin-left:auto; color:#475569;">Phím tắt: <b>← / →</b> Chuyển bước &nbsp;|&nbsp; <b>Space</b> Tự chạy</div>
+      </div>
+
+      <!-- Dải phân tách 32-bit của lệnh đang chọn -->
+      <div id="bit-strip" class="bit-strip"></div>
+
+      <!-- 5 giai đoạn thực thi -->
+      <div class="stage-pills" id="stage-pills">
+        <span class="stage-pill" data-stage="0">1. IF (Nạp lệnh)</span>
+        <span class="stage-pill" data-stage="1">2. ID (Giải mã & Đọc thanh ghi)</span>
+        <span class="stage-pill" data-stage="2">3. EX (Thực thi ALU / Tính địa chỉ)</span>
+        <span class="stage-pill" data-stage="3">4. MEM (Truy cập RAM / Rẽ nhánh)</span>
+        <span class="stage-pill" data-stage="4">5. WB (Ghi ngược & Cập nhật PC)</span>
+      </div>
+
+      <!-- Hộp giải thích chi tiết từng bước -->
+      <div id="stage-banner" class="stage-banner"></div>
+
+      <!-- ==================== SƠ ĐỒ DATAPATH RISC-V CHUẨN ĐỀ BÀI ==================== -->
+      <div class="svg-wrap">
+        <svg viewBox="0 0 1140 660" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+            </marker>
+          </defs>
+
+          <!-- ==================== ĐƯỜNG TÍN HIỆU ĐIỀU KHIỂN (CONTROL WIRES) ==================== -->
+          <path id="w-branch" class="wire-ctrl" d="M 402 110 L 820 110 L 820 215" marker-end="url(#arrow-gray)"/>
+          <path id="w-memread" class="wire-ctrl" d="M 406 123 L 860 123 L 860 315" marker-end="url(#arrow-gray)"/>
+          <path id="w-memtoreg" class="wire-ctrl" d="M 407 136 L 984 136 L 984 345" marker-end="url(#arrow-gray)"/>
+          <path id="w-aluop" class="wire-ctrl" d="M 406 149 L 530 149 L 530 575 L 598 575" marker-end="url(#arrow-gray)"/>
+          <path id="w-memwrite" class="wire-ctrl" d="M 403 162 L 830 162 L 830 315" marker-end="url(#arrow-gray)"/>
+          <path id="w-alusrc" class="wire-ctrl" d="M 398 175 L 578 175 L 578 350" marker-end="url(#arrow-gray)"/>
+          <path id="w-regwrite" class="wire-ctrl" d="M 390 188 L 434 188 L 434 265" marker-end="url(#arrow-gray)"/>
+          <path id="w-aluctrl-out" class="wire-ctrl" d="M 678 575 L 686 575 L 686 410" marker-end="url(#arrow-gray)"/>
+
+          <!-- ==================== ĐƯỜNG DỮ LIỆU & ĐỊA CHỈ (DATA WIRES) ==================== -->
+          <!-- PC -> Inst Mem -->
+          <path id="w-pc-imem" class="wire-data" d="M 86 325 L 142 325" marker-end="url(#arrow-gray)"/>
+          <!-- PC -> Add(4) -->
+          <path id="w-pc-add4" class="wire-data" d="M 108 325 L 108 95 L 152 95" marker-end="url(#arrow-gray)"/>
+          <!-- 4 -> Add(4) -->
+          <path id="w-4-add4" class="wire-data" d="M 128 130 L 152 130" marker-end="url(#arrow-gray)"/>
+          <!-- Add(4) -> Mux PCSrc (0) -->
+          <path id="w-add4-mux" class="wire-data" d="M 208 112 L 896 112" marker-end="url(#arrow-gray)"/>
+          <!-- PC -> Add(Branch) -->
+          <path id="w-pc-addbr" class="wire-data" d="M 108 220 L 664 220" marker-end="url(#arrow-gray)"/>
+
+          <!-- Inst Mem -> Split -->
+          <path id="w-imem-out" class="wire-data" d="M 248 340 L 284 340"/>
+          <!-- Inst[6-0] -> Control -->
+          <path id="w-inst-ctrl" class="wire-data" d="M 284 340 L 284 150 L 330 150" marker-end="url(#arrow-gray)"/>
+          <!-- Inst[19-15] -> Read reg 1 -->
+          <path id="w-inst-rs1" class="wire-data" d="M 284 295 L 372 295" marker-end="url(#arrow-gray)"/>
+          <!-- Inst[24-20] -> Read reg 2 -->
+          <path id="w-inst-rs2" class="wire-data" d="M 284 335 L 372 335" marker-end="url(#arrow-gray)"/>
+          <!-- Inst[11-7] -> Write reg -->
+          <path id="w-inst-rd" class="wire-data" d="M 284 375 L 372 375" marker-end="url(#arrow-gray)"/>
+          <!-- Inst[31-0] -> Imm Gen -->
+          <path id="w-inst-imm" class="wire-data" d="M 284 340 L 284 490 L 388 490" marker-end="url(#arrow-gray)"/>
+          <!-- Inst[30,14-12] -> ALU control -->
+          <path id="w-inst-aluctrl" class="wire-data" d="M 284 490 L 284 602 L 600 602" marker-end="url(#arrow-gray)"/>
+
+          <!-- Read data 1 -> ALU -->
+          <path id="w-rd1-alu" class="wire-data" d="M 494 305 L 640 305" marker-end="url(#arrow-gray)"/>
+          <!-- Read data 2 -> Mux ALUSrc (0) -->
+          <path id="w-rd2-mux" class="wire-data" d="M 494 375 L 564 375" marker-end="url(#arrow-gray)"/>
+          <!-- Read data 2 -> Data Mem Write data -->
+          <path id="w-rd2-dmem" class="wire-data" d="M 540 375 L 540 442 L 790 442" marker-end="url(#arrow-gray)"/>
+
+          <!-- Imm Gen -> Mux ALUSrc (1) -->
+          <path id="w-imm-mux" class="wire-data" d="M 468 490 L 510 490 L 510 415 L 564 415" marker-end="url(#arrow-gray)"/>
+          <!-- Imm Gen -> Add(Branch) -->
+          <path id="w-imm-addbr" class="wire-data" d="M 510 415 L 510 255 L 664 255" marker-end="url(#arrow-gray)"/>
+
+          <!-- Mux ALUSrc -> ALU -->
+          <path id="w-mux-alu" class="wire-data" d="M 592 395 L 640 395" marker-end="url(#arrow-gray)"/>
+
+          <!-- Add(Branch) -> Mux PCSrc (1) -->
+          <path id="w-addbr-mux" class="wire-data" d="M 720 237 L 896 237" marker-end="url(#arrow-gray)"/>
+          <!-- Zero -> AND -->
+          <path id="w-zero-and" class="wire-data" d="M 720 325 L 764 325 L 764 235 L 808 235" marker-end="url(#arrow-gray)"/>
+          <!-- AND -> Mux PCSrc -->
+          <path id="w-and-mux" class="wire-ctrl" d="M 844 227 L 910 227 L 910 253" marker-end="url(#arrow-gray)"/>
+
+          <!-- Mux PCSrc -> PC (Đường hồi tiếp cập nhật PC / Vòng lặp L1) -->
+          <path id="w-pc-next" class="wire-data" d="M 924 175 L 952 175 L 952 28 L 20 28 L 20 325 L 42 325" marker-end="url(#arrow-gray)"/>
+
+          <!-- ALU result -> Data Mem Address -->
+          <path id="w-alu-dmem" class="wire-data" d="M 720 370 L 790 370" marker-end="url(#arrow-gray)"/>
+          <!-- ALU result -> Mux MemtoReg (0) -->
+          <path id="w-alu-wb" class="wire-data" d="M 750 370 L 750 512 L 970 512 L 970 422" marker-end="url(#arrow-gray)"/>
+          <!-- Data Mem Read data -> Mux MemtoReg (1) -->
+          <path id="w-dmem-wb" class="wire-data" d="M 906 370 L 970 370" marker-end="url(#arrow-gray)"/>
+          <!-- Mux MemtoReg -> Registers Write data -->
+          <path id="w-wb-reg" class="wire-data" d="M 998 395 L 1038 395 L 1038 638 L 342 638 L 342 412 L 372 412" marker-end="url(#arrow-gray)"/>
+
+          <!-- ==================== CÁC KHỐI CHỨC NĂNG (BLOCKS) ==================== -->
+          <rect id="blk-pc" class="block-box" x="42" y="280" width="44" height="90" rx="4"/>
+          <text x="64" y="330" text-anchor="middle" font-weight="bold" font-size="13">PC</text>
+
+          <polygon id="blk-add4" class="block-box" points="152,75 208,95 208,130 152,150 152,120 164,112 152,104"/>
+          <text x="184" y="117" text-anchor="middle" font-weight="bold" font-size="12">Add</text>
+          <text x="118" y="134" font-weight="bold" font-size="12">4</text>
+
+          <rect id="blk-imem" class="block-box" x="142" y="275" width="106" height="135" rx="4"/>
+          <text x="195" y="395" text-anchor="middle" font-weight="bold" font-size="12">Instruction</text>
+          <text x="195" y="407" text-anchor="middle" font-weight="bold" font-size="12">memory</text>
+          <text x="148" y="322" font-size="10">Read addr</text>
+          <text x="242" y="334" text-anchor="end" font-size="10">Inst[31-0]</text>
+
+          <ellipse id="blk-ctrl" class="block-ctrl" cx="368" cy="150" rx="38" ry="52"/>
+          <text x="368" y="154" text-anchor="middle" font-weight="bold" font-size="12" fill="#0369a1">Control</text>
+
+          <rect id="blk-reg" class="block-box" x="372" y="265" width="122" height="165" rx="4"/>
+          <text x="433" y="422" text-anchor="middle" font-weight="bold" font-size="12">Registers</text>
+          <text x="378" y="299" font-size="10">Read reg 1</text>
+          <text x="378" y="339" font-size="10">Read reg 2</text>
+          <text x="378" y="379" font-size="10">Write reg</text>
+          <text x="378" y="415" font-size="10">Write data</text>
+          <text x="488" y="309" text-anchor="end" font-size="10">Read data 1</text>
+          <text x="488" y="379" text-anchor="end" font-size="10">Read data 2</text>
+
+          <ellipse id="blk-imm" class="block-box" cx="428" cy="490" rx="40" ry="28"/>
+          <text x="428" y="494" text-anchor="middle" font-weight="bold" font-size="12">Imm Gen</text>
+
+          <rect id="blk-mux-alu" class="block-box" x="564" y="350" width="28" height="85" rx="12"/>
+          <text x="578" y="377" text-anchor="middle" font-size="10">0</text>
+          <text x="578" y="397" text-anchor="middle" font-weight="bold" font-size="10">Mux</text>
+          <text x="578" y="418" text-anchor="middle" font-size="10">1</text>
+
+          <ellipse id="blk-aluctrl" class="block-ctrl" cx="638" cy="588" rx="38" ry="26"/>
+          <text x="638" y="585" text-anchor="middle" font-weight="bold" font-size="11" fill="#0369a1">ALU</text>
+          <text x="638" y="598" text-anchor="middle" font-weight="bold" font-size="11" fill="#0369a1">control</text>
+
+          <polygon id="blk-alu" class="block-box" points="640,280 720,308 720,395 640,422 640,368 657,351 640,334"/>
+          <text x="683" y="356" text-anchor="middle" font-weight="bold" font-size="13">ALU</text>
+          <text x="714" y="328" text-anchor="end" font-size="9" fill="#0284c7">Zero</text>
+
+          <polygon id="blk-addbr" class="block-box" points="664,202 720,220 720,255 664,273 664,245 676,237 664,230"/>
+          <text x="694" y="242" text-anchor="middle" font-weight="bold" font-size="12">Add</text>
+
+          <path id="blk-and" class="block-ctrl" d="M 808 215 L 826 215 A 15 15 0 0 1 826 245 L 808 245 Z"/>
+          <text x="822" y="234" text-anchor="middle" font-size="9" font-weight="bold">AND</text>
+
+          <rect id="blk-mux-pc" class="block-box" x="896" y="95" width="28" height="158" rx="12"/>
+          <text x="910" y="116" text-anchor="middle" font-size="10">0</text>
+          <text x="910" y="178" text-anchor="middle" font-weight="bold" font-size="10">Mux</text>
+          <text x="910" y="240" text-anchor="middle" font-size="10">1</text>
+
+          <rect id="blk-dmem" class="block-box" x="790" y="315" width="116" height="145" rx="4"/>
+          <text x="848" y="445" text-anchor="middle" font-weight="bold" font-size="12">Data</text>
+          <text x="848" y="456" text-anchor="middle" font-weight="bold" font-size="12">memory</text>
+          <text x="796" y="373" font-size="10">Address</text>
+          <text x="796" y="444" font-size="10">Write data</text>
+          <text x="900" y="373" text-anchor="end" font-size="10">Read data</text>
+
+          <!-- Mux MemtoReg: chân 1 ở trên, chân 0 ở dưới đúng sơ đồ chuẩn -->
+          <rect id="blk-mux-wb" class="block-box" x="970" y="345" width="28" height="95" rx="12"/>
+          <text x="984" y="373" text-anchor="middle" font-size="10">1</text>
+          <text x="984" y="396" text-anchor="middle" font-weight="bold" font-size="10">Mux</text>
+          <text x="984" y="423" text-anchor="middle" font-size="10">0</text>
+
+          <!-- ==================== NHÃN GIÁ TRỊ ĐỘNG TRÊN SƠ ĐỒ ==================== -->
+          <text id="lbl-pc" class="val-tag" x="28" y="272"></text>
+          <text id="lbl-pc4" class="val-tag" x="218" y="106"></text>
+          <text id="lbl-inst" class="val-tag" x="252" y="268"></text>
+          <text id="lbl-next-pc" class="val-tag" x="450" y="21"></text>
+
+          <!-- Nhãn 8 tín hiệu điều khiển -->
+          <text id="lbl-branch" class="ctrl-tag" x="418" y="106"></text>
+          <text id="lbl-memread" class="ctrl-tag" x="418" y="119"></text>
+          <text id="lbl-memtoreg" class="ctrl-tag" x="418" y="132"></text>
+          <text id="lbl-aluop" class="ctrl-tag" x="418" y="145"></text>
+          <text id="lbl-memwrite" class="ctrl-tag" x="418" y="158"></text>
+          <text id="lbl-alusrc" class="ctrl-tag" x="418" y="171"></text>
+          <text id="lbl-regwrite" class="ctrl-tag" x="444" y="204"></text>
+          <text id="lbl-aluctrl" class="ctrl-tag" x="692" y="566"></text>
+
+          <!-- Nhãn địa chỉ & dữ liệu trên các nhánh dây -->
+          <text id="lbl-rs" class="val-tag" x="290" y="288"></text>
+          <text id="lbl-rd1" class="val-tag" x="500" y="298"></text>
+          <text id="lbl-rd2" class="val-tag" x="500" y="368"></text>
+          <text id="lbl-imm" class="val-tag" x="404" y="534"></text>
+          <text id="lbl-target" class="val-tag" x="726" y="232"></text>
+          <text id="lbl-alu" class="val-tag" x="724" y="362"></text>
+          <text id="lbl-zero" class="val-tag" x="726" y="318"></text>
+          <text id="lbl-mem" class="val-tag" x="910" y="362"></text>
+          <text id="lbl-wb" class="val-tag" x="880" y="630"></text>
+        </svg>
+      </div>
+
+      <!-- 2 Bảng chi tiết phía dưới -->
+      <div class="grid-2" style="margin-top: 22px;">
+        <div>
+          <h2>Giá trị Địa chỉ & Dữ liệu của lệnh đang chọn</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Đường tín hiệu / Khối</th>
+                  <th>Giá trị cụ thể</th>
+                </tr>
+              </thead>
+              <tbody id="wire-values-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div>
+          <h2>Trạng thái Thanh ghi & Bộ nhớ (Cập nhật theo lệnh)</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thành phần</th>
+                  <th>Ban đầu</th>
+                  <th>Sau lệnh này</th>
+                  <th>Giải thích</th>
+                </tr>
+              </thead>
+              <tbody id="reg-mem-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <h2>Bảng tổng hợp tín hiệu điều khiển của toàn bộ chương trình</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Địa chỉ</th>
+              <th>Lệnh</th>
+              <th>Branch</th>
+              <th>MemRead</th>
+              <th>MemtoReg</th>
+              <th>ALUOp</th>
+              <th>MemWrite</th>
+              <th>ALUSrc</th>
+              <th>RegWrite</th>
+              <th>ALU control</th>
+              <th>Zero</th>
+              <th>PCSrc</th>
+            </tr>
+          </thead>
+          <tbody id="summary-ctrl-body">
+            <tr data-row="0">
+              <td><code>0x00401000</code></td>
+              <td><code>lw x6, -4(x9)</code></td>
+              <td>0</td>
+              <td>1</td>
+              <td>1</td>
+              <td>00</td>
+              <td>0</td>
+              <td>1</td>
+              <td>1</td>
+              <td><code>0010</code> (ADD)</td>
+              <td>0</td>
+              <td>0</td>
+            </tr>
+            <tr data-row="1">
+              <td><code>0x00401004</code></td>
+              <td><code>sw x6, 8(x9)</code></td>
+              <td>0</td>
+              <td>0</td>
+              <td>X</td>
+              <td>00</td>
+              <td>1</td>
+              <td>1</td>
+              <td>0</td>
+              <td><code>0010</code> (ADD)</td>
+              <td>0</td>
+              <td>0</td>
+            </tr>
+            <tr data-row="2">
+              <td><code>0x00401008</code></td>
+              <td><code>or x4, x5, x6</code></td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td>10</td>
+              <td>0</td>
+              <td>0</td>
+              <td>1</td>
+              <td><code>0001</code> (OR)</td>
+              <td>0</td>
+              <td>0</td>
+            </tr>
+            <tr data-row="3">
+              <td><code>0x0040100C</code></td>
+              <td><code>beq x4, x4, L1</code></td>
+              <td>1</td>
+              <td>0</td>
+              <td>X</td>
+              <td>01</td>
+              <td>0</td>
+              <td>0</td>
+              <td>0</td>
+              <td><code>0110</code> (SUB)</td>
+              <td>1</td>
+              <td><b>1 (Nhảy về L1)</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top: 10px; font-size: 0.9rem; color: var(--muted);">
+        <b>Ghi chú học thuật:</b> <code>X</code> (Don't care) nghĩa là giá trị 0 hay 1 đều không ảnh hưởng đến trạng thái hệ thống vì tín hiệu <code>RegWrite = 0</code> đã ngắt không cho ghi vào tập thanh ghi. Ở lệnh thứ 4 (<code>beq x4, x4, L1</code>), hai toán hạng bằng nhau (<code>14 - 14 = 0</code>) làm cờ <code>Zero = 1</code> kết hợp với <code>Branch = 1</code> tạo ra <code>PCSrc = 1</code>, kéo PC quay về <code>0x00401000 (L1)</code> tạo thành vòng lặp vô hạn.
+      </p>
+
+      <div style="margin-top: 22px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <a href="cau1.html" class="btn btn-secondary">← Quay lại Trang 1 (Ý 1: Mã máy & Địa chỉ)</a>
+        <a href="index.html" class="btn">Về Trang chủ</a>
+      </div>
+    </section>
   </main>
-  <footer>Họ và tên: ............ &nbsp;|&nbsp; Lớp: ............ &nbsp;|&nbsp; MSSV: ............</footer>
-<script src="mophong.js"></script>
+
+  <footer>
+    Sinh viên thực hiện: <strong>Nguyễn Thành Công</strong> &nbsp;|&nbsp; MSSV: <strong>202516330</strong> &nbsp;|&nbsp; Học phần: <strong>Kiến trúc Máy tính (IT3030)</strong>
+  </footer>
+
+  <script src="script.js"></script>
 </body>
 </html>

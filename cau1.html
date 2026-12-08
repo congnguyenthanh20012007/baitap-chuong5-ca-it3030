@@ -1,21 +1,156 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="utf-8">
-  <title>Ý 1 – Mã máy</title>
-  <meta name="claude:search" content="Bài tập chương 5 kiến trúc máy tính: mã máy RISC-V và mô phỏng datapath đơn chu kỳ cho lw, sw, or, beq.">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ý 1: Chuyển đổi lệnh máy & Địa chỉ — RISC-V</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header>
-    <h1>Bài tập chương 5 – Bộ xử lý RISC-V</h1>
-    <nav><a href="index.html">Trang chủ</a><a href="cau1.html" class="on">Ý 1: Mã máy</a><a href="cau2.html">Ý 2: Mô phỏng</a></nav>
-  </header>
-  <main>
-<section><h2>Bảng kết quả</h2><div class="scroll"><table><tr><th>Địa chỉ</th><th>Lệnh</th><th>Dạng</th><th>Mã máy (hex)</th></tr><tr><td>0x00401000</td><td>lw x6, -4(x9)</td><td>I</td><td>0xFFC4A303</td></tr><tr><td>0x00401004</td><td>sw x6, 8(x9)</td><td>S</td><td>0x0064A423</td></tr><tr><td>0x00401008</td><td>or x4, x5, x6</td><td>R</td><td>0x0062E233</td></tr><tr><td>0x0040100C</td><td>beq x4, x4, L1</td><td>SB</td><td>0xFE420AE3</td></tr></table></div><p>Mỗi lệnh dài 4 byte nên địa chỉ lệnh sau = địa chỉ lệnh trước + 4.</p></section><section><h2>Cách chuyển đổi</h2><h3>1) lw x6, -4(x9) – dạng I</h3><p>imm = -4 (bù 2, 12 bit), rs1 = x9, rd = x6.</p><div class="scroll"><table><tr><th>imm[11:0]</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr><tr><td>111111111100</td><td>01001</td><td>010</td><td>00110</td><td>0000011</td></tr></table></div><p>Mã máy: <b class='hex'>0xFFC4A303</b></p><h3>2) sw x6, 8(x9) – dạng S</h3><p>imm = 8 được tách làm hai phần, rs2 = x6 (dữ liệu cần ghi), rs1 = x9.</p><div class="scroll"><table><tr><th>imm[11:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:0]</th><th>opcode</th></tr><tr><td>0000000</td><td>00110</td><td>01001</td><td>010</td><td>01000</td><td>0100011</td></tr></table></div><p>Mã máy: <b class='hex'>0x0064A423</b></p><h3>3) or x4, x5, x6 – dạng R</h3><p>rs1 = x5, rs2 = x6, rd = x4.</p><div class="scroll"><table><tr><th>funct7</th><th>rs2</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr><tr><td>0000000</td><td>00110</td><td>00101</td><td>110</td><td>00100</td><td>0110011</td></tr></table></div><p>Mã máy: <b class='hex'>0x0062E233</b></p><h3>4) beq x4, x4, L1 – dạng SB</h3><p>Độ dời = 0x00401000 − 0x0040100C = −12. Viết 13 bit bù 2: 1 1111 1111 0100 (bit 0 luôn bằng 0 nên không lưu).</p><div class="scroll"><table><tr><th>imm[12]</th><th>imm[10:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:1]</th><th>imm[11]</th><th>opcode</th></tr><tr><td>1</td><td>111111</td><td>00100</td><td>00100</td><td>000</td><td>1010</td><td>1</td><td>1100011</td></tr></table></div><p>Mã máy: <b class='hex'>0xFE420AE3</b></p></section>
-  </main>
-  <footer>Họ và tên: ............ &nbsp;|&nbsp; Lớp: ............ &nbsp;|&nbsp; MSSV: ............</footer>
+  <nav class="navbar">
+    <div class="brand">Kiến trúc Máy tính (IT3030) — Bài tập Chương 5</div>
+    <div class="nav-links">
+      <a href="index.html">Trang chủ</a>
+      <a href="cau1.html" class="active">Trang 1: Ý 1 (Mã máy & Địa chỉ)</a>
+      <a href="cau2.html">Trang 2: Ý 2 (Mô phỏng Datapath)</a>
+    </div>
+  </nav>
 
+  <main class="container">
+    <section class="card">
+      <h1>Ý 1: Chuyển đổi hợp ngữ sang lệnh máy và chỉ ra địa chỉ từng lệnh</h1>
+      <p class="subtitle">Trong kiến trúc RISC-V 32-bit (RV32I), mỗi lệnh chiếm cố định <b>4 byte (32 bit)</b> nên địa chỉ lệnh kế tiếp tăng thêm <code>+4</code>.</p>
+
+      <h2>1. Bảng tổng hợp địa chỉ và mã lệnh máy (Nhị phân & Hex)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>STT</th>
+              <th>Địa chỉ lệnh (PC)</th>
+              <th>Lệnh hợp ngữ</th>
+              <th>Khuôn dạng</th>
+              <th>Mã nhị phân 32-bit (Phân tách trường)</th>
+              <th>Mã máy (Hex)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td><code>0x00401000</code></td>
+              <td><code>lw x6, -4(x9)</code></td>
+              <td><b>I-type</b></td>
+              <td><code>111111111100 01001 010 00110 0000011</code></td>
+              <td><code>0xFFC4A303</code></td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td><code>0x00401004</code></td>
+              <td><code>sw x6, 8(x9)</code></td>
+              <td><b>S-type</b></td>
+              <td><code>0000000 00110 01001 010 01000 0100011</code></td>
+              <td><code>0x0064A423</code></td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td><code>0x00401008</code></td>
+              <td><code>or x4, x5, x6</code></td>
+              <td><b>R-type</b></td>
+              <td><code>0000000 00110 00101 110 00100 0110011</code></td>
+              <td><code>0x0062E233</code></td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td><code>0x0040100C</code></td>
+              <td><code>beq x4, x4, L1</code></td>
+              <td><b>B-type</b></td>
+              <td><code>1 111111 00100 00100 000 1010 1 1100011</code></td>
+              <td><code>0xFE420AE3</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>2. Giải thích chi tiết cách mã hóa từng câu lệnh</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 180px;">Lệnh & Địa chỉ</th>
+              <th>Chi tiết các trường bit theo chuẩn RV32I</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <code>lw x6, -4(x9)</code><br>
+                <small>PC = <code>0x00401000</code></small>
+              </td>
+              <td style="text-align: left;">
+                • <b>Khuôn dạng I:</b> <code>imm[11:0] | rs1 | funct3 | rd | opcode</code><br>
+                • <b>opcode</b> [6:0] = <code>0000011</code> (lệnh load)<br>
+                • <b>rd</b> [11:7] = <code>x6</code> = <code>00110</code> (6)<br>
+                • <b>funct3</b> [14:12] = <code>010</code> (load word 32-bit)<br>
+                • <b>rs1</b> [19:15] = <code>x9</code> = <code>01001</code> (9)<br>
+                • <b>imm[11:0]</b> [31:20] = <code>-4</code> biểu diễn bù 2 trên 12-bit = <code>1111 1111 1100</code> (<code>0xFFC</code>)<br>
+                → Ghép 32-bit: <code>1111 1111 1100 0100 1010 0011 0000 0011</code> = <code>0xFFC4A303</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>sw x6, 8(x9)</code><br>
+                <small>PC = <code>0x00401004</code></small>
+              </td>
+              <td style="text-align: left;">
+                • <b>Khuôn dạng S:</b> <code>imm[11:5] | rs2 | rs1 | funct3 | imm[4:0] | opcode</code><br>
+                • <b>opcode</b> [6:0] = <code>0100011</code> (lệnh store)<br>
+                • <b>imm</b> = <code>8</code> = <code>0000000_01000</code> → <b>imm[11:5]</b> = <code>0000000</code>, <b>imm[4:0]</b> = <code>01000</code><br>
+                • <b>funct3</b> [14:12] = <code>010</code> (store word 32-bit)<br>
+                • <b>rs1</b> [19:15] = <code>x9</code> = <code>01001</code> (9), <b>rs2</b> [24:20] = <code>x6</code> = <code>00110</code> (6)<br>
+                → Ghép 32-bit: <code>0000 0000 0110 0100 1010 0100 0010 0011</code> = <code>0x0064A423</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>or x4, x5, x6</code><br>
+                <small>PC = <code>0x00401008</code></small>
+              </td>
+              <td style="text-align: left;">
+                • <b>Khuôn dạng R:</b> <code>funct7 | rs2 | rs1 | funct3 | rd | opcode</code><br>
+                • <b>opcode</b> [6:0] = <code>0110011</code> (lệnh số học/logic thanh ghi)<br>
+                • <b>rd</b> [11:7] = <code>x4</code> = <code>00100</code> (4), <b>funct3</b> [14:12] = <code>110</code> (phép OR)<br>
+                • <b>rs1</b> [19:15] = <code>x5</code> = <code>00101</code> (5), <b>rs2</b> [24:20] = <code>x6</code> = <code>00110</code> (6)<br>
+                • <b>funct7</b> [31:25] = <code>0000000</code><br>
+                → Ghép 32-bit: <code>0000 0000 0110 0010 1110 0010 0011 0011</code> = <code>0x0062E233</code>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                <code>beq x4, x4, L1</code><br>
+                <small>PC = <code>0x0040100C</code></small>
+              </td>
+              <td style="text-align: left;">
+                • <b>Khuôn dạng B:</b> <code>imm[12] | imm[10:5] | rs2 | rs1 | funct3 | imm[4:1] | imm[11] | opcode</code><br>
+                • <b>Khoảng dịch (Offset)</b> = Địa chỉ nhãn L1 (<code>0x00401000</code>) − PC hiện tại (<code>0x0040100C</code>) = <b>-12 byte</b><br>
+                • Biểu diễn 13-bit <code>imm[12:0]</code> của <code>-12</code> = <code>1_1111_1111_0100</code> (bỏ bit <code>imm[0] = 0</code>)<br>
+                • Sắp xếp các bit vào trường B-type: <b>imm[12]</b> = <code>1</code>, <b>imm[10:5]</b> = <code>111111</code>, <b>imm[4:1]</b> = <code>1010</code>, <b>imm[11]</b> = <code>1</code><br>
+                • <b>rs1</b> = <code>x4</code> (<code>00100</code>), <b>rs2</b> = <code>x4</code> (<code>00100</code>), <b>funct3</b> = <code>000</code> (BEQ), <b>opcode</b> = <code>1100011</code><br>
+                → Ghép 32-bit: <code>1111 1110 0100 0010 0000 1010 1110 0011</code> = <code>0xFE420AE3</code>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div style="margin-top: 22px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+        <a href="index.html" class="btn btn-secondary">← Quay về Trang chủ</a>
+        <a href="cau2.html" class="btn btn-success">Chuyển sang Trang 2: Mô phỏng Datapath →</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Sinh viên thực hiện: <strong>Nguyễn Thành Công</strong> &nbsp;|&nbsp; MSSV: <strong>202516330</strong> &nbsp;|&nbsp; Học phần: <strong>Kiến trúc Máy tính (IT3030)</strong>
+  </footer>
 </body>
 </html>
