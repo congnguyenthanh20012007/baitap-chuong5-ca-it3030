@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Bài tập chương 5</title>
+  <meta name="claude:search" content="Bài tập chương 5 kiến trúc máy tính: mã máy RISC-V và mô phỏng datapath đơn chu kỳ cho lw, sw, or, beq.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Bài tập chương 5 – Bộ xử lý RISC-V</h1>
+    <nav><a href="index.html" class="on">Trang chủ</a><a href="cau1.html">Ý 1: Mã máy</a><a href="cau2.html">Ý 2: Mô phỏng</a></nav>
+  </header>
+  <main>
+<section>
+<h2>Đề bài</h2>
+<p>Cho trước: <b>x5 = 6</b>, <b>x9 = 0x10012004</b>, word nhớ tại địa chỉ <b>[0x10012000] = 12</b>.</p>
+<p>Đoạn chương trình bắt đầu từ địa chỉ <b>0x00401000</b>:</p>
+<pre>L1: lw  x6, -4(x9)
+    sw  x6, 8(x9)
+    or  x4, x5, x6
+    beq x4, x4, L1</pre>
+<ol>
+<li>Chuyển các lệnh thành lệnh máy và chỉ ra địa chỉ của từng lệnh.</li>
+<li>Cho biết giá trị địa chỉ, dữ liệu và tín hiệu điều khiển trên sơ đồ khi thực hiện từng lệnh.</li>
+</ol>
+<p><a class="btn" href="cau1.html">Xem lời giải ý 1</a> <a class="btn" href="cau2.html">Xem mô phỏng ý 2</a></p>
+</section>
+  </main>
+  <footer>Họ và tên: ............ &nbsp;|&nbsp; Lớp: ............ &nbsp;|&nbsp; MSSV: ............</footer>
+
+</body>
+</html>

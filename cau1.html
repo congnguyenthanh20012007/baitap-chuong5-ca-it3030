@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Ý 1 – Mã máy</title>
+  <meta name="claude:search" content="Bài tập chương 5 kiến trúc máy tính: mã máy RISC-V và mô phỏng datapath đơn chu kỳ cho lw, sw, or, beq.">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Bài tập chương 5 – Bộ xử lý RISC-V</h1>
+    <nav><a href="index.html">Trang chủ</a><a href="cau1.html" class="on">Ý 1: Mã máy</a><a href="cau2.html">Ý 2: Mô phỏng</a></nav>
+  </header>
+  <main>
+<section><h2>Bảng kết quả</h2><div class="scroll"><table><tr><th>Địa chỉ</th><th>Lệnh</th><th>Dạng</th><th>Mã máy (hex)</th></tr><tr><td>0x00401000</td><td>lw x6, -4(x9)</td><td>I</td><td>0xFFC4A303</td></tr><tr><td>0x00401004</td><td>sw x6, 8(x9)</td><td>S</td><td>0x0064A423</td></tr><tr><td>0x00401008</td><td>or x4, x5, x6</td><td>R</td><td>0x0062E233</td></tr><tr><td>0x0040100C</td><td>beq x4, x4, L1</td><td>SB</td><td>0xFE420AE3</td></tr></table></div><p>Mỗi lệnh dài 4 byte nên địa chỉ lệnh sau = địa chỉ lệnh trước + 4.</p></section><section><h2>Cách chuyển đổi</h2><h3>1) lw x6, -4(x9) – dạng I</h3><p>imm = -4 (bù 2, 12 bit), rs1 = x9, rd = x6.</p><div class="scroll"><table><tr><th>imm[11:0]</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr><tr><td>111111111100</td><td>01001</td><td>010</td><td>00110</td><td>0000011</td></tr></table></div><p>Mã máy: <b class='hex'>0xFFC4A303</b></p><h3>2) sw x6, 8(x9) – dạng S</h3><p>imm = 8 được tách làm hai phần, rs2 = x6 (dữ liệu cần ghi), rs1 = x9.</p><div class="scroll"><table><tr><th>imm[11:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:0]</th><th>opcode</th></tr><tr><td>0000000</td><td>00110</td><td>01001</td><td>010</td><td>01000</td><td>0100011</td></tr></table></div><p>Mã máy: <b class='hex'>0x0064A423</b></p><h3>3) or x4, x5, x6 – dạng R</h3><p>rs1 = x5, rs2 = x6, rd = x4.</p><div class="scroll"><table><tr><th>funct7</th><th>rs2</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr><tr><td>0000000</td><td>00110</td><td>00101</td><td>110</td><td>00100</td><td>0110011</td></tr></table></div><p>Mã máy: <b class='hex'>0x0062E233</b></p><h3>4) beq x4, x4, L1 – dạng SB</h3><p>Độ dời = 0x00401000 − 0x0040100C = −12. Viết 13 bit bù 2: 1 1111 1111 0100 (bit 0 luôn bằng 0 nên không lưu).</p><div class="scroll"><table><tr><th>imm[12]</th><th>imm[10:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:1]</th><th>imm[11]</th><th>opcode</th></tr><tr><td>1</td><td>111111</td><td>00100</td><td>00100</td><td>000</td><td>1010</td><td>1</td><td>1100011</td></tr></table></div><p>Mã máy: <b class='hex'>0xFE420AE3</b></p></section>
+  </main>
+  <footer>Họ và tên: ............ &nbsp;|&nbsp; Lớp: ............ &nbsp;|&nbsp; MSSV: ............</footer>
+
+</body>
+</html>

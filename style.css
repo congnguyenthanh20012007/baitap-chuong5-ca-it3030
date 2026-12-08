@@ -1,0 +1,32 @@
+:root{--nen:#f4f6fa;--the:#fff;--chu:#1c2333;--xanh:#2457c5;--cam:#e8590c;--dk:#0b8fb3;--vien:#d5dbe7}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--nen);color:var(--chu);line-height:1.6}
+header{background:#16233f;color:#fff;padding:16px;text-align:center}
+header h1{margin:0 0 10px;font-size:1.4rem}
+nav a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:20px;display:inline-block}
+nav a.on,nav a:hover{background:var(--xanh)}
+main{max-width:1100px;margin:auto;padding:16px}
+section{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:18px;margin-bottom:16px}
+pre{background:#eef1f8;padding:12px;border-radius:8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{border:1px solid var(--vien);padding:6px 10px;text-align:center}
+th{background:#e8eefb}
+.hex{color:var(--cam);font-size:1.15rem;font-family:monospace}
+button,.btn{border:1px solid var(--xanh);background:#fff;color:var(--xanh);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.95rem;text-decoration:none;display:inline-block}
+button.on,.btn:hover,button:hover{background:var(--xanh);color:#fff}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+#giaiThich{border-left:5px solid var(--cam);background:#fff4ec;padding:10px 14px;min-height:92px}
+footer{text-align:center;padding:16px;color:#667}
+/* Sơ đồ */
+#sodo{width:100%;min-width:760px;height:auto}
+#sodo .khoi{fill:#fff;stroke:#222;stroke-width:1.5}
+#sodo .khoiDK{fill:#fff;stroke:var(--dk);stroke-width:1.5}
+#sodo text{font-size:13px;fill:#1c2333}
+#sodo .day{fill:none;stroke:#9aa3b5;stroke-width:1.5}
+#sodo .dieukhien{stroke:#8ccbdc}
+#sodo .day.sang{stroke:var(--cam);stroke-width:3.5}
+#sodo .dieukhien.sang{stroke:var(--dk)}
+#sodo .cham{fill:var(--cam)}
+#sodo .nhan rect{fill:#fff3bf;stroke:#e0a800}
+#sodo .nhan text{font:bold 12px monospace}
