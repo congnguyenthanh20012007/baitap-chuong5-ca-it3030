@@ -2,20 +2,138 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <title>Ý 1 – Mã máy</title>
-  <meta name="claude:search" content="Bài tập chương 5 kiến trúc máy tính: mã máy RISC-V và mô phỏng datapath đơn chu kỳ cho lw, sw, or, beq.">
+  <title>Ý 1 – Mã máy & Địa chỉ lệnh RISC-V</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  <link rel="apple-touch-icon" href="favicon.jpg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>Bài tập chương 5 – Bộ xử lý RISC-V</h1>
-    <nav><a href="index.html">Trang chủ</a><a href="cau1.html" class="on">Ý 1: Mã máy</a><a href="cau2.html">Ý 2: Mô phỏng</a></nav>
+    <div class="header-title">
+      <img src="favicon.jpg" alt="HUST 70 năm" class="header-logo" onerror="this.style.display='none'">
+      <h1>Bài tập chương 5 – Bộ xử lý RISC-V <span class="chip-badge">IT3030</span></h1>
+    </div>
+    <nav>
+      <a href="index.html">Trang chủ</a>
+      <a href="cau1.html" class="on">Ý 1: Mã máy</a>
+      <a href="cau2.html">Ý 2: Mô phỏng</a>
+    </nav>
   </header>
-  <main>
-<section><h2>Bảng kết quả</h2><div class="scroll"><table><tr><th>Địa chỉ</th><th>Lệnh</th><th>Dạng</th><th>Mã máy (hex)</th></tr><tr><td>0x00401000</td><td>lw x6, -4(x9)</td><td>I</td><td>0xFFC4A303</td></tr><tr><td>0x00401004</td><td>sw x6, 8(x9)</td><td>S</td><td>0x0064A423</td></tr><tr><td>0x00401008</td><td>or x4, x5, x6</td><td>R</td><td>0x0062E233</td></tr><tr><td>0x0040100C</td><td>beq x4, x4, L1</td><td>SB</td><td>0xFE420AE3</td></tr></table></div><p>Mỗi lệnh dài 4 byte nên địa chỉ lệnh sau = địa chỉ lệnh trước + 4.</p></section><section><h2>Cách chuyển đổi</h2><h3>1) lw x6, -4(x9) – dạng I</h3><p>imm = -4 (bù 2, 12 bit), rs1 = x9, rd = x6.</p><div class="scroll"><table><tr><th>imm[11:0]</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr><tr><td>111111111100</td><td>01001</td><td>010</td><td>00110</td><td>0000011</td></tr></table></div><p>Mã máy: <b class='hex'>0xFFC4A303</b></p><h3>2) sw x6, 8(x9) – dạng S</h3><p>imm = 8 được tách làm hai phần, rs2 = x6 (dữ liệu cần ghi), rs1 = x9.</p><div class="scroll"><table><tr><th>imm[11:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:0]</th><th>opcode</th></tr><tr><td>0000000</td><td>00110</td><td>01001</td><td>010</td><td>01000</td><td>0100011</td></tr></table></div><p>Mã máy: <b class='hex'>0x0064A423</b></p><h3>3) or x4, x5, x6 – dạng R</h3><p>rs1 = x5, rs2 = x6, rd = x4.</p><div class="scroll"><table><tr><th>funct7</th><th>rs2</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr><tr><td>0000000</td><td>00110</td><td>00101</td><td>110</td><td>00100</td><td>0110011</td></tr></table></div><p>Mã máy: <b class='hex'>0x0062E233</b></p><h3>4) beq x4, x4, L1 – dạng SB</h3><p>Độ dời = 0x00401000 − 0x0040100C = −12. Viết 13 bit bù 2: 1 1111 1111 0100 (bit 0 luôn bằng 0 nên không lưu).</p><div class="scroll"><table><tr><th>imm[12]</th><th>imm[10:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:1]</th><th>imm[11]</th><th>opcode</th></tr><tr><td>1</td><td>111111</td><td>00100</td><td>00100</td><td>000</td><td>1010</td><td>1</td><td>1100011</td></tr></table></div><p>Mã máy: <b class='hex'>0xFE420AE3</b></p></section>
-  </main>
-  <footer>Họ và tên: ............ &nbsp;|&nbsp; Lớp: ............ &nbsp;|&nbsp; MSSV: ............</footer>
 
+  <main>
+    <section>
+      <h2>📊 Bảng tổng hợp địa chỉ và mã máy của từng lệnh</h2>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Địa chỉ (PC)</th>
+            <th>Lệnh hợp ngữ</th>
+            <th>Dạng</th>
+            <th>Mã máy nhị phân (32-bit)</th>
+            <th>Mã máy (Hex)</th>
+          </tr>
+          <tr>
+            <td><code>0x00401000</code></td>
+            <td><code>lw x6, -4(x9)</code></td>
+            <td><b>I</b></td>
+            <td><span class="bin">111111111100 01001 010 00110 0000011</span></td>
+            <td><b class="hex">0xFFC4A303</b></td>
+          </tr>
+          <tr>
+            <td><code>0x00401004</code></td>
+            <td><code>sw x6, 8(x9)</code></td>
+            <td><b>S</b></td>
+            <td><span class="bin">0000000 00110 01001 010 01000 0100011</span></td>
+            <td><b class="hex">0x0064A423</b></td>
+          </tr>
+          <tr>
+            <td><code>0x00401008</code></td>
+            <td><code>or x4, x5, x6</code></td>
+            <td><b>R</b></td>
+            <td><span class="bin">0000000 00110 00101 110 00100 0110011</span></td>
+            <td><b class="hex">0x0062E233</b></td>
+          </tr>
+          <tr>
+            <td><code>0x0040100C</code></td>
+            <td><code>beq x4, x4, L1</code></td>
+            <td><b>SB</b></td>
+            <td><span class="bin">1 111111 00100 00100 000 1010 1 1100011</span></td>
+            <td><b class="hex">0xFE420AE3</b></td>
+          </tr>
+        </table>
+      </div>
+      <p>Mỗi lệnh RISC-V RV32I có độ dài cố định <b>4 byte (32 bit)</b> nên địa chỉ lệnh kế tiếp = địa chỉ lệnh trước + <code>4</code>.</p>
+    </section>
+
+    <section>
+      <h2>🔍 Chi tiết chuyển đổi và mã máy từng câu lệnh</h2>
+
+      <h3>1) lw x6, -4(x9) — Khuôn dạng I (Địa chỉ: 0x00401000)</h3>
+      <p><code>imm = -4</code> (biểu diễn bù 2 trên 12 bit: <code>111111111100</code>), <code>rs1 = x9 (01001)</code>, <code>funct3 = 010</code>, <code>rd = x6 (00110)</code>, <code>opcode = 0000011</code>.</p>
+      <div class="scroll">
+        <table>
+          <tr><th>imm[11:0]</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr>
+          <tr><td>111111111100</td><td>01001</td><td>010</td><td>00110</td><td>0000011</td></tr>
+        </table>
+      </div>
+      <div class="machine-box">
+        • <b>Mã máy nhị phân (theo trường):</b> <span class="bin">111111111100 01001 010 00110 0000011</span><br>
+        • <b>Gom nhóm 4-bit (Nibble):</b> <span class="bin">1111 1111 1100 0100 1010 0011 0000 0011</span><br>
+        • <b>Mã máy (Hex):</b> <b class="hex">0xFFC4A303</b>
+      </div>
+
+      <h3>2) sw x6, 8(x9) — Khuôn dạng S (Địa chỉ: 0x00401004)</h3>
+      <p><code>imm = 8</code> (<code>0000000_01000</code>) tách thành <code>imm[11:5] = 0000000</code> và <code>imm[4:0] = 01000</code>; <code>rs2 = x6 (00110)</code>, <code>rs1 = x9 (01001)</code>, <code>funct3 = 010</code>, <code>opcode = 0100011</code>.</p>
+      <div class="scroll">
+        <table>
+          <tr><th>imm[11:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:0]</th><th>opcode</th></tr>
+          <tr><td>0000000</td><td>00110</td><td>01001</td><td>010</td><td>01000</td><td>0100011</td></tr>
+        </table>
+      </div>
+      <div class="machine-box">
+        • <b>Mã máy nhị phân (theo trường):</b> <span class="bin">0000000 00110 01001 010 01000 0100011</span><br>
+        • <b>Gom nhóm 4-bit (Nibble):</b> <span class="bin">0000 0000 0110 0100 1010 0100 0010 0011</span><br>
+        • <b>Mã máy (Hex):</b> <b class="hex">0x0064A423</b>
+      </div>
+
+      <h3>3) or x4, x5, x6 — Khuôn dạng R (Địa chỉ: 0x00401008)</h3>
+      <p><code>funct7 = 0000000</code>, <code>rs2 = x6 (00110)</code>, <code>rs1 = x5 (00101)</code>, <code>funct3 = 110</code>, <code>rd = x4 (00100)</code>, <code>opcode = 0110011</code>.</p>
+      <div class="scroll">
+        <table>
+          <tr><th>funct7</th><th>rs2</th><th>rs1</th><th>funct3</th><th>rd</th><th>opcode</th></tr>
+          <tr><td>0000000</td><td>00110</td><td>00101</td><td>110</td><td>00100</td><td>0110011</td></tr>
+        </table>
+      </div>
+      <div class="machine-box">
+        • <b>Mã máy nhị phân (theo trường):</b> <span class="bin">0000000 00110 00101 110 00100 0110011</span><br>
+        • <b>Gom nhóm 4-bit (Nibble):</b> <span class="bin">0000 0000 0110 0010 1110 0010 0011 0011</span><br>
+        • <b>Mã máy (Hex):</b> <b class="hex">0x0062E233</b>
+      </div>
+
+      <h3>4) beq x4, x4, L1 — Khuôn dạng SB / B (Địa chỉ: 0x0040100C)</h3>
+      <p>Độ dời (Offset) = <code>0x00401000 − 0x0040100C = −12</code> byte. Biểu diễn 13-bit bù 2 của <code>-12</code> là <code>1 1111 1111 0100</code> (bỏ bit <code>imm[0] = 0</code>); <code>rs1 = x4 (00100)</code>, <code>rs2 = x4 (00100)</code>, <code>funct3 = 000</code>, <code>opcode = 1100011</code>.</p>
+      <div class="scroll">
+        <table>
+          <tr><th>imm[12]</th><th>imm[10:5]</th><th>rs2</th><th>rs1</th><th>funct3</th><th>imm[4:1]</th><th>imm[11]</th><th>opcode</th></tr>
+          <tr><td>1</td><td>111111</td><td>00100</td><td>00100</td><td>000</td><td>1010</td><td>1</td><td>1100011</td></tr>
+        </table>
+      </div>
+      <div class="machine-box">
+        • <b>Mã máy nhị phân (theo trường):</b> <span class="bin">1 111111 00100 00100 000 1010 1 1100011</span><br>
+        • <b>Gom nhóm 4-bit (Nibble):</b> <span class="bin">1111 1110 0100 0010 0000 1010 1110 0011</span><br>
+        • <b>Mã máy (Hex):</b> <b class="hex">0xFE420AE3</b>
+      </div>
+
+      <p style="margin-top: 20px;">
+        <a class="btn" href="index.html">← Quay về Trang chủ</a>
+        <a class="btn" href="cau2.html">Sang Ý 2: Mô phỏng Datapath →</a>
+      </p>
+    </section>
+  </main>
+
+  <footer>
+    Họ và tên: <strong>Nguyễn Thành Công</strong> &nbsp;|&nbsp; Lớp học phần: <strong>IT3030</strong> &nbsp;|&nbsp; MSSV: <strong>202516330</strong>
+  </footer>
 </body>
 </html>

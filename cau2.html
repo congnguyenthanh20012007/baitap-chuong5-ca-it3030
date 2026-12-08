@@ -2,38 +2,125 @@
 <html lang="vi">
 <head>
   <meta charset="utf-8">
-  <title>Ý 2 – Mô phỏng datapath</title>
-  <meta name="claude:search" content="Bài tập chương 5 kiến trúc máy tính: mã máy RISC-V và mô phỏng datapath đơn chu kỳ cho lw, sw, or, beq.">
+  <title>Ý 2 – Mô phỏng datapath RISC-V</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" type="image/jpeg" href="favicon.jpg">
+  <link rel="apple-touch-icon" href="favicon.jpg">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <h1>Bài tập chương 5 – Bộ xử lý RISC-V</h1>
-    <nav><a href="index.html">Trang chủ</a><a href="cau1.html">Ý 1: Mã máy</a><a href="cau2.html" class="on">Ý 2: Mô phỏng</a></nav>
+    <div class="header-title">
+      <img src="favicon.jpg" alt="HUST 70 năm" class="header-logo" onerror="this.style.display='none'">
+      <h1>Bài tập chương 5 – Bộ xử lý RISC-V <span class="chip-badge">IT3030</span></h1>
+    </div>
+    <nav>
+      <a href="index.html">Trang chủ</a>
+      <a href="cau1.html">Ý 1: Mã máy</a>
+      <a href="cau2.html" class="on">Ý 2: Mô phỏng</a>
+    </nav>
   </header>
+
   <main>
-<section>
-<h2>Chọn lệnh</h2>
-<div id="chonLenh" class="bar"></div>
-<div class="bar">
-  <button id="lui">◀ Bước trước</button>
-  <button id="chay">▶ Tự chạy</button>
-  <button id="toi">Bước sau ▶</button>
-  <label>Tốc độ <input id="tocDo" type="range" min="0.5" max="3" step="0.5" value="1"></label>
-</div>
-<div id="giaiThich" aria-live="polite"></div>
-<div class="scroll"><svg id="sodo" viewBox="0 0 960 750" role="img" aria-label="Sơ đồ datapath đơn chu kỳ"></svg></div>
-</section>
-<section>
-<h2>Giá trị của lệnh đang chọn</h2>
-<div class="scroll"><table id="bangGiaTri"></table></div>
-</section>
-<section>
-<h2>Tổng hợp tín hiệu điều khiển</h2><div class="scroll"><table><tr><th>Lệnh</th><th>Branch</th><th>MemRead</th><th>MemtoReg</th><th>ALUOp</th><th>MemWrite</th><th>ALUSrc</th><th>RegWrite</th><th>ALU control</th><th>Zero</th></tr><tr><td>lw</td><td>0</td><td>1</td><td>1</td><td>00</td><td>0</td><td>1</td><td>1</td><td>0010 (cộng)</td><td>0</td></tr><tr><td>sw</td><td>0</td><td>0</td><td>X</td><td>00</td><td>1</td><td>1</td><td>0</td><td>0010 (cộng)</td><td>0</td></tr><tr><td>or</td><td>0</td><td>0</td><td>0</td><td>10</td><td>0</td><td>0</td><td>1</td><td>0001 (OR)</td><td>0</td></tr><tr><td>beq</td><td>1</td><td>0</td><td>X</td><td>01</td><td>0</td><td>0</td><td>0</td><td>0110 (trừ)</td><td>1</td></tr></table></div><p>X = không quan tâm. Vì beq x4, x4 luôn đúng nên chương trình lặp lại vô hạn từ L1.</p>
-</section>
+    <section>
+      <h2>⚡ Chọn lệnh & Điều khiển mô phỏng đường đi</h2>
+      <div id="chonLenh" class="bar"></div>
+      <div class="bar">
+        <button id="lui">◀ Bước trước</button>
+        <button id="chay">▶ Tự chạy</button>
+        <button id="toi">Bước sau ▶</button>
+        <label style="margin-left: auto; font-weight: 600;">Tốc độ <input id="tocDo" type="range" min="0.5" max="3" step="0.5" value="1"></label>
+      </div>
+
+      <div class="legend-cute">
+        <span><i class="dot-sample" style="background:#ea580c;"></i> Đường dữ liệu / địa chỉ đang truyền</span>
+        <span><i class="dot-sample" style="background:#0891b2;"></i> Đường tín hiệu điều khiển kích hoạt</span>
+        <span><i class="dot-sample" style="background:#fef3c7; border:1px solid #f59e0b;"></i> Giá trị tại từng chốt trên sơ đồ</span>
+      </div>
+
+      <div id="giaiThich" aria-live="polite"></div>
+      <div class="scroll"><svg id="sodo" viewBox="0 0 960 750" role="img" aria-label="Sơ đồ datapath đơn chu kỳ"></svg></div>
+    </section>
+
+    <section>
+      <h2>📌 Giá trị địa chỉ & dữ liệu của lệnh đang chọn</h2>
+      <div class="scroll"><table id="bangGiaTri"></table></div>
+    </section>
+
+    <section>
+      <h2>🎛️ Tổng hợp tín hiệu điều khiển toàn chương trình</h2>
+      <div class="scroll">
+        <table>
+          <tr>
+            <th>Lệnh</th>
+            <th>Branch</th>
+            <th>MemRead</th>
+            <th>MemtoReg</th>
+            <th>ALUOp</th>
+            <th>MemWrite</th>
+            <th>ALUSrc</th>
+            <th>RegWrite</th>
+            <th>ALU control</th>
+            <th>Zero</th>
+          </tr>
+          <tr>
+            <td><code>lw x6, -4(x9)</code></td>
+            <td>0</td>
+            <td>1</td>
+            <td>1</td>
+            <td>00</td>
+            <td>0</td>
+            <td>1</td>
+            <td>1</td>
+            <td>0010 (cộng)</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><code>sw x6, 8(x9)</code></td>
+            <td>0</td>
+            <td>0</td>
+            <td>X</td>
+            <td>00</td>
+            <td>1</td>
+            <td>1</td>
+            <td>0</td>
+            <td>0010 (cộng)</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><code>or x4, x5, x6</code></td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>10</td>
+            <td>0</td>
+            <td>0</td>
+            <td>1</td>
+            <td>0001 (OR)</td>
+            <td>0</td>
+          </tr>
+          <tr>
+            <td><code>beq x4, x4, L1</code></td>
+            <td>1</td>
+            <td>0</td>
+            <td>X</td>
+            <td>01</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0</td>
+            <td>0110 (trừ)</td>
+            <td>1</td>
+          </tr>
+        </table>
+      </div>
+      <p><b>Ghi chú:</b> <code>X</code> = không quan tâm (Don't care). Vì <code>beq x4, x4, L1</code> luôn thỏa mãn (<code>14 - 14 = 0 ⇒ Zero = 1</code>) nên chương trình lặp lại vô hạn từ nhãn <code>L1 (0x00401000)</code>.</p>
+    </section>
   </main>
-  <footer>Họ và tên: ............ &nbsp;|&nbsp; Lớp: ............ &nbsp;|&nbsp; MSSV: ............</footer>
-<script src="mophong.js"></script>
+
+  <footer>
+    Họ và tên: <strong>Nguyễn Thành Công</strong> &nbsp;|&nbsp; Lớp học phần: <strong>IT3030</strong> &nbsp;|&nbsp; MSSV: <strong>202516330</strong>
+  </footer>
+
+  <script src="mophong.js"></script>
 </body>
 </html>

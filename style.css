@@ -1,32 +1,404 @@
-:root{--nen:#f4f6fa;--the:#fff;--chu:#1c2333;--xanh:#2457c5;--cam:#e8590c;--dk:#0b8fb3;--vien:#d5dbe7}
-*{box-sizing:border-box}
-body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--nen);color:var(--chu);line-height:1.6}
-header{background:#16233f;color:#fff;padding:16px;text-align:center}
-header h1{margin:0 0 10px;font-size:1.4rem}
-nav a{color:#fff;text-decoration:none;padding:6px 14px;border-radius:20px;display:inline-block}
-nav a.on,nav a:hover{background:var(--xanh)}
-main{max-width:1100px;margin:auto;padding:16px}
-section{background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:18px;margin-bottom:16px}
-pre{background:#eef1f8;padding:12px;border-radius:8px}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%}
-th,td{border:1px solid var(--vien);padding:6px 10px;text-align:center}
-th{background:#e8eefb}
-.hex{color:var(--cam);font-size:1.15rem;font-family:monospace}
-button,.btn{border:1px solid var(--xanh);background:#fff;color:var(--xanh);padding:8px 14px;border-radius:8px;cursor:pointer;font-size:.95rem;text-decoration:none;display:inline-block}
-button.on,.btn:hover,button:hover{background:var(--xanh);color:#fff}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
-#giaiThich{border-left:5px solid var(--cam);background:#fff4ec;padding:10px 14px;min-height:92px}
-footer{text-align:center;padding:16px;color:#667}
-/* Sơ đồ */
-#sodo{width:100%;min-width:760px;height:auto}
-#sodo .khoi{fill:#fff;stroke:#222;stroke-width:1.5}
-#sodo .khoiDK{fill:#fff;stroke:var(--dk);stroke-width:1.5}
-#sodo text{font-size:13px;fill:#1c2333}
-#sodo .day{fill:none;stroke:#9aa3b5;stroke-width:1.5}
-#sodo .dieukhien{stroke:#8ccbdc}
-#sodo .day.sang{stroke:var(--cam);stroke-width:3.5}
-#sodo .dieukhien.sang{stroke:var(--dk)}
-#sodo .cham{fill:var(--cam)}
-#sodo .nhan rect{fill:#fff3bf;stroke:#e0a800}
-#sodo .nhan text{font:bold 12px monospace}
+:root {
+  --bg-base: #eef4ff;
+  --card-bg: rgba(255, 255, 255, 0.94);
+  --text-main: #1e293b;
+  --text-muted: #475569;
+  --primary: #2563eb;
+  --primary-soft: #dbeafe;
+  --accent-orange: #ea580c;
+  --accent-cyan: #0891b2;
+  --border-cute: #c7d9ff;
+  --shadow-cute: 0 10px 28px rgba(37, 99, 235, 0.09);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family:
+    "Segoe UI",
+    system-ui,
+    -apple-system,
+    Arial,
+    sans-serif;
+  color: var(--text-main);
+  line-height: 1.65;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* Nền pastel xanh kết hợp họa tiết vi mạch & cổng logic SVG */
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(
+      circle at 12% 18%,
+      rgba(147, 197, 253, 0.35) 0%,
+      transparent 32%
+    ),
+    radial-gradient(
+      circle at 88% 82%,
+      rgba(165, 243, 252, 0.4) 0%,
+      transparent 35%
+    ),
+    url("data:image/svg+xml,%3Csvg width='140' height='140' viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2393c5fd' stroke-width='1.3' stroke-opacity='0.45'%3E%3Cpath d='M15 25 H55 L70 40 H125'/%3E%3Cpath d='M15 105 H45 L60 90 H115'/%3E%3Cpath d='M95 10 V55 L110 70 V130'/%3E%3Ccircle cx='15' cy='25' r='3' fill='%23bfdbfe'/%3E%3Ccircle cx='125' cy='40' r='3' fill='%23bfdbfe'/%3E%3Ccircle cx='15' cy='105' r='3' fill='%23bfdbfe'/%3E%3Ccircle cx='115' cy='90' r='3' fill='%23bfdbfe'/%3E%3Ccircle cx='95' cy='10' r='3' fill='%23bfdbfe'/%3E%3Crect x='34' y='52' width='22' height='16' rx='4' fill='%23e0e7ff'/%3E%3Cpath d='M28 56 H34 M28 64 H34 M56 56 H62 M56 64 H62'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Header phong cách vi xử lý hiện đại */
+header {
+  background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #0284c7 100%);
+  color: #fff;
+  padding: 18px 20px;
+  text-align: center;
+  box-shadow: 0 4px 18px rgba(30, 58, 138, 0.22);
+  border-bottom: 3px solid #93c5fd;
+}
+
+.header-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.header-logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #fde047;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+header h1 {
+  margin: 0;
+  font-size: 1.45rem;
+  letter-spacing: 0.3px;
+}
+
+.chip-badge {
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+nav a {
+  color: #e0f2fe;
+  text-decoration: none;
+  padding: 7px 16px;
+  border-radius: 999px;
+  font-weight: 600;
+  font-size: 0.94rem;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: all 0.2s ease;
+}
+
+nav a:hover {
+  background: rgba(255, 255, 255, 0.25);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+nav a.on {
+  background: #ffffff;
+  color: #1e3a8a;
+  border-color: #ffffff;
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16);
+}
+
+/* Khung nội dung chính */
+main {
+  max-width: 1120px;
+  width: 100%;
+  margin: 10px auto;
+  padding: 16px;
+  flex: 1;
+}
+
+/* Khung section bo tròn kiểu bo mạch cute */
+section {
+  position: relative;
+  background: var(--card-bg);
+  backdrop-filter: blur(6px);
+  border: 2px solid var(--border-cute);
+  border-radius: 18px;
+  padding: 22px 24px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-cute);
+}
+
+section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 4px;
+  border-radius: 0 0 6px 6px;
+  background: linear-gradient(90deg, #3b82f6, #06b6d4, #6366f1);
+}
+
+h2 {
+  margin: 4px 0 14px;
+  color: #1e3a8a;
+  font-size: 1.24rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+h3 {
+  margin: 20px 0 8px;
+  color: #1d4ed8;
+  font-size: 1.08rem;
+  background: #eff6ff;
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 10px;
+  border: 1px solid #bfdbfe;
+}
+
+/* Khối hiển thị code hợp ngữ */
+pre {
+  background: #0f172a;
+  color: #e2e8f0;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1px solid #334155;
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 0.96rem;
+  overflow-x: auto;
+  box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+.scroll {
+  overflow-x: auto;
+  border-radius: 12px;
+}
+
+/* Bảng dữ liệu */
+table {
+  border-collapse: collapse;
+  width: 100%;
+  background: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-cute);
+}
+
+th,
+td {
+  border: 1px solid #dbeafe;
+  padding: 9px 12px;
+  text-align: center;
+  font-size: 0.94rem;
+}
+
+th {
+  background: linear-gradient(180deg, #eff6ff 0%, #dbeafe 100%);
+  color: #1e3a8a;
+  font-weight: 700;
+}
+
+tr:nth-child(even) td {
+  background: #f8fbff;
+}
+
+tr:hover td {
+  background: #eff6ff;
+}
+
+.hex {
+  color: var(--accent-orange);
+  font-size: 1.06rem;
+  font-family: "Consolas", monospace;
+  background: #fff7ed;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #fed7aa;
+}
+
+.bin {
+  color: #0369a1;
+  font-size: 0.92rem;
+  font-family: "Consolas", monospace;
+  background: #f0f9ff;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid #bae6fd;
+  white-space: nowrap;
+}
+
+.machine-box {
+  background: #f8fafc;
+  border: 1px dashed #93c5fd;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin-top: 8px;
+  line-height: 1.8;
+}
+
+/* Nút bấm cute */
+button,
+.btn {
+  border: 1.5px solid var(--primary);
+  background: #ffffff;
+  color: var(--primary);
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  display: inline-block;
+  transition: all 0.18s ease;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08);
+}
+
+button.on,
+.btn:hover,
+button:hover {
+  background: linear-gradient(135deg, #2563eb, #1d4ed8);
+  color: #ffffff;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 12px;
+  background: #f8fbff;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #dbeafe;
+}
+
+.legend-cute {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 0.86rem;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+  padding: 8px 12px;
+  background: #f0f9ff;
+  border-radius: 10px;
+  border: 1px solid #bae6fd;
+}
+
+.legend-cute span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dot-sample {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+#giaiThich {
+  border-left: 5px solid var(--accent-orange);
+  background: #fff7ed;
+  border-radius: 0 12px 12px 0;
+  padding: 12px 16px;
+  min-height: 92px;
+  margin-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(234, 88, 12, 0.08);
+}
+
+/* Footer thông tin sinh viên */
+footer {
+  text-align: center;
+  padding: 16px 20px;
+  background: rgba(255, 255, 255, 0.9);
+  border-top: 2px solid var(--border-cute);
+  color: #334155;
+  font-size: 0.94rem;
+  margin-top: auto;
+}
+
+footer strong {
+  color: #1e3a8a;
+}
+
+/* Sơ đồ SVG Datapath (Tương thích 100% với mophong.js) */
+#sodo {
+  width: 100%;
+  min-width: 760px;
+  height: auto;
+  background: #ffffff;
+  border: 1.5px solid #dbeafe;
+  border-radius: 12px;
+}
+
+#sodo .khoi {
+  fill: #ffffff;
+  stroke: #1e293b;
+  stroke-width: 1.6;
+}
+
+#sodo .khoiDK {
+  fill: #f0f9ff;
+  stroke: var(--accent-cyan);
+  stroke-width: 1.6;
+}
+
+#sodo text {
+  font-size: 13px;
+  fill: #1e293b;
+}
+
+#sodo .day {
+  fill: none;
+  stroke: #94a3b8;
+  stroke-width: 1.6;
+}
+
+#sodo .dieukhien {
+  stroke: #7dd3fc;
+}
+
+#sodo .day.sang {
+  stroke: var(--accent-orange);
+  stroke-width: 3.6;
+}
+
+#sodo .dieukhien.sang {
+  stroke: var(--accent-cyan);
+  stroke-width: 3.2;
+}
+
+#sodo .cham {
+  fill: var(--accent-orange);
+}
+
+#sodo .nhan rect {
+  fill: #fef3c7;
+  stroke: #f59e0b;
+}
+
+#sodo .nhan text {
+  font: bold 12px monospace;
+}
